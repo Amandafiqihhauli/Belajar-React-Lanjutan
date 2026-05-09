@@ -16,3 +16,27 @@ export const createGenre = async (data) => {
 
   return response.data
 }
+
+export const showGenre = async (id) => {
+  try {
+    const response = await API.get(`/genres/${id}`);
+    return response.data.data;
+  } catch (error) {
+    console.log("Error fetching genre:", error);
+  }
+};
+
+export const updateGenre = async (id, data) => {
+  try {
+    const response = await API.put(`/genres/${id}`, data);
+    return response.data;
+  } catch (error) {
+    console.error("Error updating genre:", error);
+    throw error;
+  }
+};
+
+export const deleteGenre = async (id) => {
+  const response = await API.delete(`/genres/${id}`);
+  return response.data;
+}

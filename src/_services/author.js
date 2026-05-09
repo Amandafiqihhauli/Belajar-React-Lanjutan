@@ -16,3 +16,28 @@ export const createAuthor = async (data) => {
 
   return response.data
 }
+
+export const showAuthor = async (id) => {
+  try {
+    const response = await API.get(`/authors/${id}`);
+    return response.data.data;
+  } catch (error) {
+    console.error("Error fetching author:", error);
+    throw error;
+  }
+};
+
+export const updateAuthor = async (id, data) => {
+  try {
+    const response = await API.put(`/authors/${id}`, data);
+    return response.data;
+  } catch (error) {
+    console.error("Error updating author:", error);
+    throw error;
+  }
+};
+
+export const deleteAuthor = async (id) => {
+  const response = await API.delete(`/authors/${id}`);
+  return response.data;
+}

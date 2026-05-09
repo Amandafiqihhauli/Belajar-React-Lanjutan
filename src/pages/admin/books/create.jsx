@@ -66,8 +66,10 @@ export default function BookCreate() {
       navigate("/admin/books");
 
     } catch (error) {
-      console.log("Error creating book:", error);
-    }
+      console.log("FULL ERROR:", error.response);
+      console.log("DATA:", error.response.data);
+      console.log("VALIDATION:", error.response.data.errors);
+      }
   };
 
 

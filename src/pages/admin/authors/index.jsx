@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { getAuthors } from "../../../_services/author";
 import { Link } from "react-router-dom";
+import { deleteAuthor } from "../../../_services/author";
 
 export default function AdminAuthors() {
   const [authors, setAuthors] = useState([]);
@@ -19,9 +20,15 @@ export default function AdminAuthors() {
     setOpenDropdownId(openDropdownId === id ? null : id);
   };
 
-  const handleDelete = (id) => {
-    console.log("delete author id:", id);
-  };
+  const handleDelete = async (id) => {
+    const confirmDelete = window.confirm("Are you sure you want to delete this author?");
+
+    if (confirmDelete) {
+      await deleteAuthor(id);
+
+      setAuthors(authors.filter((author) => author.id !== id));
+    }
+  }
 
   return (
     <section className="bg-gray-50 dark:bg-gray-900 p-3 sm:p-5">

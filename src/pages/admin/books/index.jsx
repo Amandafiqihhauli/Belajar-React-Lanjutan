@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getBooks } from "../../../_services/books";
+import { deleteBook, getBooks } from "../../../_services/books";
 import { getGenres } from "../../../_services/genre";
 import { getAuthors } from "../../../_services/author";
 import { Link } from "react-router-dom";
@@ -30,21 +30,28 @@ export default function AdminBooks() {
   console.log(books);
 
 
-  const getGenreName = id => {
-    const genre = genres.find(g => g.id === id)
-    return genre ? genre.name : "Unknown Genre"
-  }
+  // const getGenreName = id => {
+  //   const genre = genres.find(g => g.id === id)
+  //   return genre ? genre.name : "Unknown Genre"
+  // }
 
-  const getAuthorName = id => {
-    const author = authors.find(a => a.id === id)
-    return author ? author.name : "Unknown Author"
-  }
+  // const getAuthorName = id => {
+  //   const author = authors.find(a => a.id === id)
+  //   return author ? author.name : "Unknown Author"
+  // }
 
   const toggleDropdown = (id) => {
     setOpenDropdownId(openDropdownId === id ? null : id);
   }
 
-  console.log(books);
+  const handleDelete = async (id) => {
+    const confirmDelete = window.confirm("Are you sure you want to delete this book?")
+
+    if (confirmDelete) {
+      await deleteBook(id)
+      setBooks(books.filter((book) => book.id !== id))
+    }
+  }
 
   return (
     <>
@@ -144,13 +151,13 @@ export default function AdminBooks() {
                     <td className="px-4 py-3">{book.stock}</td>
                     <td className="px-4 py-3">
                       <img
-                      src={`/images/books/${book.cover}`}
+                      src={`http://localhost:8000/storage/${book.cover}`}
                       alt={book.title}
                       className="w-16 h-20 object-cover rounded"
                     />
                     </td>
-                    <td className="px-4 py-3">{getGenreName(book.genre_id)}</td>
-                    <td className="px-4 py-3">{getAuthorName(book.author_id)}</td>
+                    <td className="px-4 py-3">{book.genre?.name}</td>
+                    <td className="px-4 py-3">{book.author?.name}</td>
                     <td className="px-4 py-3 flex items-center justify-end relative">
                       <button
                         id= {'dropdown-button-${book.id}'}
@@ -189,7 +196,7 @@ export default function AdminBooks() {
                           </Link>
                           <button
                             onClick={() => handleDelete(book.id)}
-                            className="block py-2 px-4 text-sm text-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 dark:text-gray-200 dark:hover:text-white"
+                            className="block w-full text-left px-4 py-2 text-sm hover:bg-gray-100 text-red-500"
                           >
                             Delete
                           </button>

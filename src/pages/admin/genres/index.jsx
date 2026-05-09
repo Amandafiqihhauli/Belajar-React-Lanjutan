@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { getGenres } from "../../../_services/genre";
 import { Link } from "react-router-dom";
+import { deleteGenre } from "../../../_services/genre";
 
 export default function AdminGenres() {
   const [genres, setGenres] = useState([]);
@@ -19,8 +20,13 @@ export default function AdminGenres() {
     setOpenDropdownId(openDropdownId === id ? null : id);
   };
 
-  const handleDelete = (id) => {
-    console.log("delete author id:", id);
+  const handleDelete = async (id) => {
+    const confirmDelete = window.confirm("Are you sure you want to delete this genre?");
+
+    if (confirmDelete) {
+      await deleteGenre(id);
+      setGenres(genres.filter((genre) => genre.id !== id));
+    }
   };
 
   return (
