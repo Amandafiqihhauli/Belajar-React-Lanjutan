@@ -1,7 +1,29 @@
-import { Outlet } from "react-router-dom";
-import { Link } from "react-router-dom";
+import { Outlet, Link, useNavigate, Navigate } from "react-router-dom";
+import { useState } from "react";
+import { logout } from "../_services/auth";
 
 export default function AdminLayout() {
+  const token = localStorage.getItem("token");
+  const user = JSON.parse(localStorage.getItem("user"));
+  const navigate = useNavigate();
+
+  if (!token) {
+    window.location.href = "/";
+    return null;
+  }
+  const [showLogoutModal, setShowLogoutModal] = useState(false);
+  const [loadingLogout, setLoadingLogout] = useState(false);
+
+  const [showProfile, setShowProfile] = useState(false);
+
+  const handleLogout = async () => {
+    setLoadingLogout(true);
+
+    setTimeout(() => {
+      logout();
+      navigate("/login");
+    }, 2000);
+  };
   return (
     <>
       <div className="antialiased bg-gray-50 dark:bg-gray-900">
@@ -42,10 +64,7 @@ export default function AdminLayout() {
                 </svg>
                 <span className="sr-only">Toggle sidebar</span>
               </button>
-              <Link
-                to="/"
-                className="flex items-center justify-between mr-4"
-              >
+              <Link to="/" className="flex items-center justify-between mr-4">
                 <img
                   src="https://flowbite.s3.amazonaws.com/logo.svg"
                   className="mr-3 h-8"
@@ -79,7 +98,7 @@ export default function AdminLayout() {
                 </svg>
               </button>
 
-              <button
+              {/* <button
                 type="button"
                 className="flex mx-3 text-sm bg-gray-800 rounded-full md:mr-0 focus:ring-4 focus:ring-gray-300 dark:focus:ring-gray-600"
                 id="user-menu-button"
@@ -92,9 +111,21 @@ export default function AdminLayout() {
                   src="https://flowbite.s3.amazonaws.com/blocks/marketing-ui/avatars/michael-gough.png"
                   alt="user photo"
                 />
+              </button> */}
+
+              <button
+                onClick={() => setShowProfile(!showProfile)}
+                className="flex items-center text-sm rounded-full"
+              >
+                <img
+                  className="w-8 h-8 rounded-full"
+                  src="https://i.pravatar.cc/40"
+                  alt="user"
+                />
               </button>
+
               {/* <!-- Dropdown menu --> */}
-              <div
+              {/* <div
                 className="hidden z-50 my-4 w-56 text-base list-none bg-white rounded divide-y divide-gray-100 shadow dark:bg-gray-700 dark:divide-gray-600 rounded-xl"
                 id="dropdown"
               >
@@ -119,7 +150,55 @@ export default function AdminLayout() {
                     </Link>
                   </li>
                 </ul>
-              </div>
+              </div> */}
+
+              {showProfile && (
+                <div className="absolute right-4 top-14 w-64 bg-white rounded-lg shadow-lg p-4 z-50">
+                  <div className="mb-4">
+                    <p className="font-semibold text-gray-800">{user?.name}</p>
+
+                    <p className="text-sm text-gray-500">{user?.email}</p>
+                  </div>
+
+                  {showLogoutModal && (
+                    <div className="fixed inset-0 flex items-center justify-center bg-black/50 z-50">
+                      <div className="bg-white rounded-xl p-6 w-80 shadow-xl">
+                        <h2 className="text-lg font-semibold text-gray-800 mb-2">
+                          Logout Confirmation
+                        </h2>
+
+                        <p className="text-sm text-gray-500 mb-6">
+                          Are you sure you want to logout?
+                        </p>
+
+                        <div className="flex justify-end gap-3">
+                          <button
+                            onClick={() => setShowLogoutModal(false)}
+                            className="px-4 py-2 rounded-lg border"
+                          >
+                            Cancel
+                          </button>
+
+                          <button
+                            onClick={handleLogout}
+                            disabled={loadingLogout}
+                            className="px-4 py-2 rounded-lg bg-red-500 text-white"
+                          >
+                            {loadingLogout ? "Logging out..." : "Logout"}
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  <button
+                    onClick={() => setShowLogoutModal(true)}
+                    className="w-full bg-red-500 hover:bg-red-600 text-white py-2 rounded-lg"
+                  >
+                    Sign Out
+                  </button>
+                </div>
+              )}
             </div>
           </div>
         </nav>
